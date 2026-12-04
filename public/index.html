@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office shuttle</title>
+<style>
+:root{--bg:#f4f2ec;--surface:#fff;--surface-2:#f0eee6;--ink:#14231c;--mute:#66756d;--line:#e1ded2;--brand:#0b6b4f;--brand-ink:#fff;--tint:#e3f2ec;--accent:#f2b705;--danger:#b3261e;--warn:#9a5b00;--r:14px;--sh:0 1px 2px rgba(20,35,28,.06),0 6px 18px rgba(20,35,28,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1511;--surface:#14211b;--surface-2:#1b2b24;--ink:#e9f1ed;--mute:#94a89e;--line:#27392f;--brand:#3fbf92;--brand-ink:#05261a;--tint:#173328;--danger:#ff8a80;--warn:#f2b705;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.28)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.55 "Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:radial-gradient(1200px 400px at 50% -120px,var(--tint),transparent 70%),var(--bg);min-height:100vh}
+header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header::after{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--brand),var(--accent))}
+.bar{max-width:1000px;margin:auto;padding:.55rem 1rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.15rem;letter-spacing:-.02em;margin-right:auto}
+.mark,.logo{display:grid;place-items:center;border-radius:11px;background:var(--brand);color:var(--brand-ink)}
+.mark{width:34px;height:34px}.mark svg{width:20px;height:20px}
+nav{display:flex;gap:.2rem;flex-wrap:wrap;align-items:center}
+nav button{display:flex;align-items:center;gap:.4rem;border:0;background:none;padding:.45rem .8rem;border-radius:999px;color:var(--mute);font-weight:600}
+nav button:hover{background:var(--surface-2);color:var(--ink)}
+nav button.active{background:var(--tint);color:var(--brand)}
+nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:1000px;margin:auto;padding:1.25rem 1rem 3rem}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0 .5rem;letter-spacing:-.03em;font-weight:800}
+h2{font-size:1.05rem;margin:1.8rem 0 .6rem;letter-spacing:-.01em;font-weight:700;display:flex;align-items:center;gap:.5rem}
+h2::before{content:"";width:4px;height:1.05em;border-radius:2px;background:var(--accent)}
+p{margin:.4rem 0}.mute{color:var(--mute);font-size:.92rem}
+button,input,select{font:inherit;color:inherit;min-height:44px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surface);padding:.5rem 1rem;border-radius:11px;font-weight:600;transition:transform .08s,box-shadow .15s,background .15s,border-color .15s}
+button:hover{border-color:var(--brand);box-shadow:var(--sh)}button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 88%,#fff),var(--brand));color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+button.primary:hover{filter:brightness(1.06)}
+button.link{border:0;background:none;box-shadow:none;color:var(--mute)}
+button.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line));background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select{width:100%;padding:.55rem .8rem;border:1px solid var(--line);border-radius:11px;background:var(--surface);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--tint);outline:0}
+label{display:block;font-size:.82rem;font-weight:600;color:var(--mute);margin-bottom:.2rem}
+label input,label select{font-size:1rem;margin-top:.25rem;color:var(--ink);font-weight:400}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.2rem;margin-bottom:.9rem;box-shadow:var(--sh)}
+.grid{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
+.trip{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;border-left:5px solid var(--brand);transition:transform .15s,box-shadow .15s}
+.trip:hover{transform:translateY(-1px)}
+.trip.st-low{border-left-color:var(--accent)}.trip.st-bad{border-left-color:var(--danger)}
+.trip .info{flex:1 1 220px;min-width:0}.trip>div:first-child{min-width:0}
+.time{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:6.2rem}
+.meter{height:7px;background:var(--surface-2);border-radius:99px;margin-top:.55rem;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .4s}
+.meter.low i{background:var(--accent)}.meter.bad i{background:var(--danger)}
+.tag{display:inline-flex;align-items:center;gap:.35rem;padding:.12rem .65rem;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--surface-2);color:var(--mute);white-space:nowrap}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8}
+.tag.ok{background:var(--tint);color:var(--brand)}.tag.low{background:color-mix(in srgb,var(--accent) 25%,var(--surface));color:var(--warn)}.tag.bad{background:color-mix(in srgb,var(--danger) 14%,var(--surface));color:var(--danger)}
+.stats{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));padding:0;background:none;border:0;box-shadow:none}
+.stats div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:.9rem 1rem;box-shadow:var(--sh);color:var(--mute);font-size:.88rem;font-weight:600}
+.stats b{display:block;font-size:2rem;line-height:1.1;letter-spacing:-.03em;color:var(--brand)}
+.scroll{overflow-x:auto;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);background:var(--surface-2)}
+th,td{text-align:left;padding:.55rem .65rem;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+tbody tr:hover{background:color-mix(in srgb,var(--tint) 55%,transparent)}
+#toast{position:fixed;left:50%;bottom:5.5rem;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.7rem 1.2rem;border-radius:999px;max-width:90vw;display:none;z-index:99;box-shadow:var(--sh);font-weight:600}
+.empty{text-align:center;color:var(--mute);padding:2rem 1rem;border:1.5px dashed var(--line);border-radius:var(--r);background:color-mix(in srgb,var(--surface) 60%,transparent)}
+details.panel summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:.4rem;font-weight:600}
+details.panel[open] summary{margin-bottom:.5rem}details .scroll{margin:.6rem 0}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);width:min(92vw,430px);padding:1.4rem;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(8,16,12,.55);backdrop-filter:blur(2px)}
+dialog h2{margin-top:0}dialog h2::before{display:none}dialog label{display:block;margin-top:.8rem}
+.row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1.1rem}
+.ok{text-align:center}.ok h2{justify-content:center}
+.check{width:72px;height:72px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-size:2.4rem;display:grid;place-items:center;margin:0 auto .7rem;box-shadow:0 0 0 8px var(--tint)}
+.check.bad{background:var(--danger);color:#fff;box-shadow:0 0 0 8px color-mix(in srgb,var(--danger) 15%,transparent)}
+.authwrap{max-width:430px;margin:1.2rem auto}.authwrap h1{text-align:center}.authwrap>.mute{text-align:center}
+.logo{width:64px;height:64px;margin:0 auto .6rem;border-radius:18px;box-shadow:0 8px 24px color-mix(in srgb,var(--brand) 35%,transparent)}.logo svg{width:36px;height:36px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:.7rem;text-align:center}
+.calgrid>span{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.cal{min-height:52px;padding:.2rem;border-radius:12px}.cal small{display:block;color:var(--brand);font-weight:700;font-size:.72rem}
+.cal:disabled{background:var(--surface-2);border-color:transparent}.cal.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.cal.active{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}.cal.active small{color:var(--brand-ink)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:no-preference){.check{animation:pop .4s ease-out}dialog[open]{animation:rise .2s ease-out}main>*,.panel{animation:rise .28s ease-out both}}
+@media (max-width:640px){
+ h1{font-size:1.6rem}.time{font-size:1.45rem}
+ nav{position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);justify-content:space-around;padding:.3rem .2rem calc(.3rem + env(safe-area-inset-bottom));z-index:6;gap:0}
+ nav button{flex-direction:column;gap:.1rem;padding:.35rem .4rem;font-size:.68rem;border-radius:12px;min-height:50px;min-width:0}
+ header{backdrop-filter:none;-webkit-backdrop-filter:none} /* a blurred header would trap the fixed bottom bar inside it */
+ main{padding-bottom:6rem}.trip button{width:100%}.trip .tag{order:3}
+}
+.ulist{padding:.2rem 1.2rem 0}
+.uhead,.urow{display:grid;grid-template-columns:minmax(220px,1.3fr) 175px minmax(0,1.5fr) 215px;gap:.7rem 1.25rem;align-items:center}
+.uhead{padding:.75rem 0;border-bottom:1px solid var(--line);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.urow{padding:1rem 0;border-bottom:1px solid var(--line)}.urow:last-child{border-bottom:0}
+.uinfo{display:flex;gap:.8rem;align-items:center;min-width:0;overflow-wrap:anywhere}.uinfo b{font-size:1rem}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--brand);font-weight:800;font-size:.92rem}
+.ulevel select{margin:0}.secs{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .75rem;border:1px solid var(--line);border-radius:999px;font-size:.84rem;font-weight:600;color:var(--ink);margin:0;cursor:pointer;background:var(--surface);transition:background .15s,border-color .15s}
+.chip input{width:auto;min-height:0;margin:0;accent-color:var(--brand)}.chip:has(input:checked){background:var(--tint);border-color:var(--brand);color:var(--brand)}.chip:has(input:disabled){opacity:.6;cursor:default}
+.uact{display:flex;gap:.45rem;justify-content:flex-end;flex-wrap:wrap}.uact button{min-height:38px;padding:.35rem .9rem;font-size:.86rem}
+@media (max-width:980px){.uhead{display:none}.urow{grid-template-columns:minmax(0,1fr) auto}.uinfo{grid-column:1/-1}.secs{grid-column:1/-1}.uact{grid-column:2;grid-row:2}}
+@media (max-width:560px){.ulist{padding:.2rem .9rem 0}.urow{grid-template-columns:1fr}.uact{grid-column:1;grid-row:auto;justify-content:stretch}.uact button{flex:1}}
+.qrgrid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.qrpage{text-align:center}.qrpage h2{justify-content:center;font-size:1.6rem}
+.qrbox{background:#fff;padding:12px;border-radius:12px;display:inline-block;line-height:0;border:1px solid var(--line)}.qrbox svg{width:min(300px,70vw);height:auto}
+@media print{header,nav,#toast,.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0}.panel{box-shadow:none;border:0;animation:none}.qrgrid{display:block}.qrpage{page-break-after:always;padding-top:18vh}.qrpage:last-child{page-break-after:auto}.qrbox{border:0}.qrbox svg{width:380px}.qrpage h2::before{display:none}.qrpage h2{font-size:2.4rem;color:#000}}
+dialog.full{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:1.5rem;place-items:center;background:radial-gradient(900px 520px at 50% 28%,var(--tint),var(--bg));box-shadow:none}
+dialog.full[open]{display:grid}dialog.full.bad{background:radial-gradient(900px 520px at 50% 28%,color-mix(in srgb,var(--danger) 16%,var(--surface)),var(--bg))}
+.full .ok{max-width:440px}.full .check{width:104px;height:104px;font-size:3.4rem;margin-bottom:1.1rem}.full h2{font-size:1.8rem;margin-bottom:.5rem}.full p{font-size:1.02rem}.full .row{margin-top:1.6rem}.full .row button{min-width:150px}
+.loading{display:flex;align-items:center;justify-content:center;gap:.7rem;color:var(--mute);padding:2.4rem 1rem;font-weight:600}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--brand)}
+@keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:no-preference){.spin{animation:spin .8s linear infinite}}
+.err .check{width:52px;height:52px;font-size:1.7rem;box-shadow:none;margin-bottom:.6rem}
+.cv{font-weight:700;font-size:1.08rem;word-break:break-all;padding:.55rem .75rem;background:var(--surface-2);border-radius:10px;font-family:ui-monospace,Consolas,monospace}
+.warn{background:color-mix(in srgb,var(--accent) 20%,var(--surface));border-color:var(--accent);font-size:.92rem}
+[hidden]{display:none!important}
+.trow{display:flex;gap:.6rem;align-items:center;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--line)}.trow:last-child{border-bottom:0}.trow input{flex:1;margin:0}.trow .uact{margin-left:0}
+.busyrow{display:flex;flex-wrap:wrap;gap:.15rem 1rem;align-items:baseline;padding:.6rem 0;border-bottom:1px solid var(--line)}.busyrow:last-child{border-bottom:0}.busyrow b{min-width:11rem}
+dialog{max-height:92vh;overflow:auto}
+.cap{font-size:.82rem;font-weight:600;color:var(--mute);margin:.9rem 0 .3rem}.chips{display:flex;flex-wrap:wrap;gap:.4rem}.addrow{display:flex;gap:.5rem;margin-top:.5rem}.addrow input{flex:1;margin:0}
+.toolbar{display:grid;grid-template-columns:1fr 210px;gap:.7rem;padding:.8rem}.toolbar input,.toolbar select{margin:0}
+.urow2{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1.7fr) auto;gap:.8rem 1rem;align-items:center;padding:.8rem 0;border-bottom:1px solid var(--line)}.urow2:last-child{border-bottom:0}
+.uperm{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}.uright{display:flex;gap:.5rem;align-items:center;justify-content:flex-end}.uright button{min-height:38px;padding:.3rem .9rem;font-size:.86rem}
+@media (max-width:820px){.toolbar{grid-template-columns:1fr}.urow2{grid-template-columns:44px minmax(0,1fr) auto}.urow2 .uperm{grid-column:1/-1;grid-row:2}.urow2 .uright{grid-column:3;grid-row:1}}
+.busy2,.trip2{display:grid;grid-template-columns:7.5rem minmax(0,1fr) auto;gap:.4rem 1.1rem;align-items:center;padding:.85rem 0;border-bottom:1px solid var(--line)}.busy2:last-child,.trip2:last-child{border-bottom:0}
+.bt{display:flex;flex-direction:column;line-height:1.25}.bt b{font-size:1.05rem;font-variant-numeric:tabular-nums}.bm{min-width:0;overflow-wrap:anywhere}.bm .mute{line-height:1.4}
+.t2side{display:flex;flex-direction:column;align-items:flex-end;gap:.45rem}.t2side .uact{justify-content:flex-end}.t2side .uact button{min-height:36px;padding:.25rem .85rem;font-size:.85rem}
+.utable{padding:.2rem 1.1rem}.uhead3,.urow3{display:grid;grid-template-columns:44px minmax(0,1.5fr) 150px minmax(0,1.6fr) 92px;gap:.8rem 1rem;align-items:center}
+.uhead3{padding:.7rem 0;border-bottom:1px solid var(--line);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.urow3{padding:.8rem 0;border-bottom:1px solid var(--line)}.urow3:last-child{border-bottom:0}.uname{min-width:0;overflow-wrap:anywhere}.uname .mute{line-height:1.3}
+.uact2{display:flex;justify-content:flex-end}.uact2 button{min-height:38px;padding:.3rem .9rem;font-size:.86rem}
+@media (max-width:820px){.busy2,.trip2{grid-template-columns:5.5rem minmax(0,1fr)}.busy2>.tag{grid-column:2;justify-self:start}.t2side{grid-column:2;flex-direction:row;align-items:center;flex-wrap:wrap}
+ .uhead3{display:none}.urow3{grid-template-columns:44px minmax(0,1fr) auto}.urow3 .ulvl{grid-column:2;grid-row:2}.urow3 .uperm{grid-column:2/-1;grid-row:3}.urow3 .uact2{grid-column:3;grid-row:1}}
+:root{color-scheme:light dark}input[type=time]{font-variant-numeric:tabular-nums}
+.msel{border:1px solid var(--line);border-radius:11px;background:var(--surface);margin-top:.2rem}.msel[open]{border-color:var(--brand);box-shadow:0 0 0 3px var(--tint)}
+.msel>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;position:relative;min-height:44px;padding:.5rem 2.1rem .5rem .8rem}.msel>summary::-webkit-details-marker{display:none}
+.msel>summary::after{content:"";position:absolute;right:.9rem;top:50%;width:.5rem;height:.5rem;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .15s}.msel[open]>summary::after{transform:translateY(-25%) rotate(-135deg)}
+.pill{background:var(--tint);color:var(--brand);border-radius:999px;padding:.05rem .65rem;font-size:.82rem;font-weight:700}
+.mpanel{border-top:1px solid var(--line);padding:.4rem .5rem .6rem;max-height:250px;overflow:auto}
+.mrow{display:flex;align-items:center;gap:.6rem;padding:.5rem .45rem;border-radius:8px;margin:0;font-size:.95rem;font-weight:500;color:var(--ink);cursor:pointer}.mrow:hover{background:var(--surface-2)}.mrow input{width:auto;min-height:0;margin:0;accent-color:var(--brand)}
+.lvrow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:.7rem 1rem;align-items:center;padding:.85rem 0;border-bottom:1px solid var(--line)}.lvrow:last-child{border-bottom:0}.chg{margin:.3rem 0 0;padding-left:1.1rem}
+@media (max-width:700px){.lvrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="bar"><span class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="2.5"/><path d="M4 11h16M8 17v3M16 17v3"/><circle cx="8" cy="14" r=".7"/><circle cx="16" cy="14" r=".7"/></svg></span>Office Shuttle</span><nav id="nav" aria-label="Main"></nav></div></header>
+<main id="app" aria-live="polite"></main>
+<div id="toast" role="status"></div>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ = 'Asia/Manila'; // UTC+08:00
+const when = iso => new Date(iso).toLocaleString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ });
+const timeOnly = iso => new Date(iso).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit', timeZone: TZ });
+// Past the boarding window (30 minutes after departure) and never boarded: "No-show" for staff, "missed boarding" for the employee. The status itself stays confirmed.
+const noShow = x => x.status === 'confirmed' && !x.boarded_at && Date.now() > new Date(x.departs_at).getTime() + 30 * 60e3;
+const phToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+const dayLabel = ds => new Date(ds + 'T12:00:00+08:00').toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ });
+const isWeekday = ds => { const d = new Date(ds + 'T12:00:00+08:00').getUTCDay(); return d > 0 && d < 6; };
+const iso8 = (ds, t) => new Date(`${ds}T${t}:00+08:00`).toISOString();
+const LOGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="2.5"/><path d="M4 11h16M8 17v3M16 17v3"/><circle cx="8" cy="14" r=".7"/><circle cx="16" cy="14" r=".7"/></svg>';
+const ICONS = { shuttle: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="14" rx="2.5"/><path d="M4 11h16M8 17v3M16 17v3"/></svg>', special: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg>',
+  mine: '<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>', admin: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>',
+  driver: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 14v7M3.5 11H10M14 11h6.5"/></svg>', settings: '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
+  users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .6 3 2.6 3 6"/></svg>',
+  vanqr: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>',
+  maintenance: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>',
+  out: '<svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>' };
+const NAMES = { shuttle: 'Shuttle', special: 'Special Trips', mine: 'My trips', admin: 'Admin', driver: 'Driver', vanqr: 'Van QR', users: 'Users', maintenance: 'Maintenance' };
+const DEFAULTS = { so: ['shuttle', 'mine'], internal: ['shuttle', 'special', 'mine'] };
+const LEVELS = { so: 'SO', internal: 'BMGO-Internal', driver: 'Driver', admin: 'Admin' };
+const state = { user: null, token: null, office: '', session: null, notice: null };
+try { state.token = localStorage.getItem('token'); } catch {}
+let timer, cleanup;
+
+async function api(path, { method = 'GET', body } = {}) {
+  const res = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json', ...(state.token && { Authorization: 'Bearer ' + state.token }) }, body: body && JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { if (res.status === 401 && state.token) signOut(data.error); throw new Error(data.error || 'Request failed'); }
+  return data;
+}
+let tt; function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 3500); }
+// Error handling: user actions show a full-screen red cross; screen loaders show an inline error; sign-in forms use a small message.
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { fail(e.message); } };
+const soft = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message); } };
+const LOADING = '<div class="loading"><span class="spin"></span>Loading…</div>';
+const errBox = msg => `<div class="empty err"><div class="check bad">✕</div><b>Couldn’t load this</b><p>${esc(msg)}</p><p class="mute">Check your connection, then open the tab again.</p></div>`;
+const loader = (sel, fn) => async (...a) => { try { await fn(...a); } catch (e) { const el = $(sel); if (el) el.innerHTML = errBox(e.message); } };
+// ---- Session security: inactivity limit, expiry warning, Stay logged in, sign out ----
+function setExpiry(s) { if (s) state.session = { limit: s.limit_min, endsAt: Date.now() + s.expires_in * 1000 }; }
+function setSession(r) { state.token = r.token; state.user = r.user; try { localStorage.setItem('token', r.token); } catch {} state.notice = null; setExpiry(r.session); }
+function signOut(msg) {
+  const t = state.token; if (t) fetch('/api/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + t } }).catch(() => {}); // end it on the server right away
+  state.token = state.user = state.session = null; state.notice = msg || null; closeWarning();
+  document.querySelectorAll('dialog').forEach(d => d.close());
+  try { localStorage.removeItem('token'); } catch {}
+  if (location.hash) location.hash = ''; else render();
+}
+let warning = null, lastPing = 0;
+function closeWarning() { if (warning) { const d = warning; warning = null; d.close(); } }
+function showWarning() {
+  const d = document.createElement('dialog'); warning = d;
+  d.innerHTML = `<div class="ok"><div class="check" style="background:var(--accent);color:#111;box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 22%,transparent)">!</div><h2>Still there?</h2><p>For your security you’ll be signed out in <b id="cd">1:00</b> because of inactivity.</p>
+    <div class="row" style="justify-content:center"><button type="button" id="lo">Log out now</button><button type="button" class="primary" id="stay">Stay logged in</button></div></div>`;
+  d.oncancel = e => e.preventDefault(); d.onclose = () => d.remove();
+  document.body.append(d); d.showModal();
+  $('#lo', d).onclick = () => signOut();
+  $('#stay', d).onclick = async () => { try { setExpiry(await api('/session/extend', { method: 'POST' })); lastPing = Date.now(); closeWarning(); } catch {} }; // a 401 here already signed the user out
+}
+// activity keeps the session alive (clicks, keys, taps, scrolling); background refreshes do not
+const touch = () => { if (!state.user || warning || Date.now() - lastPing < 10000) return; lastPing = Date.now(); api('/session/extend', { method: 'POST' }).then(setExpiry).catch(() => {}); };
+['pointerdown', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(ev => addEventListener(ev, touch, { passive: true, capture: true }));
+setInterval(() => {
+  if (!state.user || !state.session) return;
+  const left = state.session.endsAt - Date.now();
+  if (left <= 0) return signOut(`You were signed out after ${state.session.limit} minutes of inactivity.`);
+  if (left <= 60000) { if (!warning) showWarning(); const s = Math.ceil(left / 1000), cd = warning && $('#cd', warning); if (cd) cd.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+}, 1000);
+// A styled yes/no question; resolves true or false. Used before saving user changes, additions and deletions.
+const askConfirm = (title, html, yes = 'Yes, save', no = 'Go back') => new Promise(res => {
+  const d = document.createElement('dialog'); let ok = false;
+  d.innerHTML = `<h2>${esc(title)}</h2><div>${html}</div><div class="row"><button type="button" class="x">${no}</button><button type="button" class="primary" id="y">${yes}</button></div>`;
+  document.body.append(d); d.showModal(); d.onclose = () => { d.remove(); res(ok); };
+  $('.x', d).onclick = () => d.close(); $('#y', d).onclick = () => { ok = true; d.close(); };
+});
+
+// Visual confirmation: a big check mark dialog for every booking, cancellation and admin action
+// Full-screen confirmations: green check on success, red cross on failure
+function fullscreen(ok, title, lines, after) {
+  const d = document.createElement('dialog');
+  d.className = 'full' + (ok ? '' : ' bad');
+  d.innerHTML = `<div class="ok"><div class="check ${ok ? '' : 'bad'}">${ok ? '✓' : '✕'}</div><h2>${esc(title)}</h2>${lines.map(l => `<p>${l}</p>`).join('')}<div class="row" style="justify-content:center"><button class="primary" id="okb">OK</button></div></div>`;
+  document.body.append(d); d.showModal(); d.onclose = () => { d.remove(); after?.(); }; $('#okb', d).onclick = () => d.close();
+}
+const success = (title, lines, after) => fullscreen(true, title, lines, after);
+const fail = (msg, title = 'That didn’t work') => fullscreen(false, title, [esc(msg)]);
+// Shown once after registering: the user can copy their sign-in details and is told to keep them safe
+async function copyText(text, host) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch {}
+  const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; host.append(t); t.select(); // fallback for http:// pages
+  let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok;
+}
+function credentials(username, password, after) {
+  const d = document.createElement('dialog'), dots = '•'.repeat(Math.min(password.length, 14));
+  d.innerHTML = `<div class="ok"><div class="check" style="width:60px;height:60px;font-size:1.9rem">✓</div><h2>Account created</h2><p class="mute">Your sign-in details</p></div>
+    <div class="panel" style="margin:.7rem 0;text-align:left"><label>Username</label><div class="cv">${esc(username)}</div><label style="margin-top:.8rem">Password</label>
+    <div class="cv" style="display:flex;justify-content:space-between;align-items:center;gap:.5rem"><span id="cp">${dots}</span><button type="button" class="link" id="sp" style="min-height:32px">Show</button></div></div>
+    <div class="panel warn"><b>Save these somewhere safe.</b> Use a password manager or a private note only you can read. We can’t show your password again. If you forget it, ask an admin to reset it.</div>
+    <div class="row" style="margin-top:.9rem"><button type="button" id="cc" style="flex:1">Copy to clipboard</button><button type="button" class="primary" id="ok" style="flex:1">I’ve saved it</button></div>`;
+  document.body.append(d); d.showModal(); d.onclose = () => { d.remove(); after?.(); };
+  let shown = false; const showPw = v => { shown = v; $('#cp', d).textContent = v ? password : dots; $('#sp', d).textContent = v ? 'Hide' : 'Show'; };
+  $('#sp', d).onclick = () => showPw(!shown);
+  $('#cc', d).onclick = async e => { const ok = await copyText(`Username: ${username}\nPassword: ${password}`, d); e.target.textContent = ok ? 'Copied ✓' : 'Couldn’t copy. Select it and copy by hand'; if (!ok) showPw(true); };
+  $('#ok', d).onclick = () => d.close();
+}
+// Shown once after an admin resets a password: the admin can copy it to pass on, like the registration pop-up
+function tempPassword(name, username, temp, title = 'Password reset') {
+  const d = document.createElement('dialog'); d.className = 'full';
+  d.innerHTML = `<div class="ok"><div class="check">✓</div><h2>${esc(title)}</h2><p>${esc(name)}’s temporary password:</p><div class="cv" style="margin:.5rem auto;max-width:380px;text-align:center;font-size:1.35rem;user-select:all">${esc(temp)}</div>
+    <p class="mute">Username: <b>${esc(username)}</b></p><p>Give it to them. They must set a new password when they sign in. It is shown only once.</p>
+    <div class="row" style="justify-content:center"><button type="button" id="cc">Copy to clipboard</button><button type="button" class="primary" id="okb">OK</button></div></div>`;
+  document.body.append(d); d.showModal(); d.onclose = () => d.remove();
+  $('#cc', d).onclick = async e => { const ok = await copyText(`Username: ${username}\nTemporary password: ${temp}`, d); e.target.textContent = ok ? 'Copied ✓' : 'Couldn’t copy. Select it and copy by hand'; };
+  $('#okb', d).onclick = () => d.close();
+}
+// Every cancellation asks for a reason, which is stored with the reservation
+function askCancel(url, after, what = 'trip') {
+  modal(`Cancel this ${what}?`, '<label>Reason for cancelling (optional)<input name="rs" maxlength="200" placeholder="e.g. Plans changed" autocomplete="off"></label>', async f => {
+    await api(url, { method: 'DELETE', body: { reason: f.rs.value } });
+    success('Cancelled', ['The trip is cancelled.'], after);
+  }, 'Confirm cancellation', 'Keep it');
+}
+// Titles and people pickers (used when editing a special trip)
+function tripPicker(tt, people, cur) {
+  const known = tt.titles.map(t => t.title), lc = cur.titles.map(t => t.toLowerCase()), missing = cur.titles.filter(t => !known.some(k => k.toLowerCase() === t.toLowerCase()));
+  const html = `<div class="cap">Places / titles (select one or more)</div><details class="msel" id="tdd"><summary><span class="sel"></span><span class="mute ph">Select titles</span></summary><div class="mpanel"><div class="mlist">${[...known, ...missing].map(t => mrow('ti', t, t, lc.includes(t.toLowerCase()))).join('')}</div>
+      <div class="addrow"><input id="nt2" maxlength="60" placeholder="Add a new place or title" autocomplete="off"><button type="button" id="addt">Add</button></div></div></details>
+    <div class="cap">People on the trip</div><details class="msel" id="pdd"><summary><span class="sel"></span><span class="mute ph">Select people</span></summary><div class="mpanel"><div class="mlist">${people.map(p => mrow('pp', String(p.id), p.name, cur.ids.includes(String(p.id)))).join('')}</div></div></details>
+    <label>Other people on the trip (optional)<input name="ex" maxlength="300" value="${esc(cur.extras)}" placeholder="Names separated by commas (this trip only, not saved for later)" autocomplete="off"></label>
+    ${cur.drivers ? `<label>Driver<select name="dr" required>${cur.drivers.map(d => `<option value="${d.id}" ${String(d.id) === String(cur.driver) ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></label><label>Start time<input type="time" name="st" value="${cur.st}" required></label><label>End time<input type="time" name="en" value="${cur.en}"></label>` : ''}
+    <label>Notes (optional)<input name="nt" maxlength="300" value="${esc(cur.notes || '')}"></label>`;
+  let add = () => {};
+  const wire = dlg => {
+    const sync = () => dlg.querySelectorAll('.msel').forEach(m => { const picked = [...m.querySelectorAll('input:checked')].map(c => c.closest('label').textContent.trim()); $('.sel', m).innerHTML = picked.map(p => `<span class="pill">${esc(p)}</span>`).join(''); $('.ph', m).hidden = picked.length > 0; });
+    add = () => { const v = $('#nt2', dlg).value.trim().replace(/\s+/g, ' '); if (!v) return; const have = [...dlg.querySelectorAll('[name=ti]')].find(c => c.value.toLowerCase() === v.toLowerCase());
+      if (have) have.checked = true; else $('#tdd .mlist', dlg).insertAdjacentHTML('beforeend', mrow('ti', v, v, true)); $('#nt2', dlg).value = ''; sync(); };
+    dlg.addEventListener('change', sync); sync(); $('#addt', dlg).onclick = add; $('#nt2', dlg).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } };
+  };
+  const read = (dlg, f) => { add(); const titles = [...dlg.querySelectorAll('[name=ti]:checked')].map(c => c.value), ids = [...dlg.querySelectorAll('[name=pp]:checked')].map(c => +c.value), extras = f.ex.value.split(',').map(x => x.trim()).filter(Boolean);
+    if (!titles.length) throw new Error('Select at least one title.'); if (!ids.length && !extras.length) throw new Error('Select at least one person on the trip.'); return { titles, ids, extras, notes: f.nt.value, driver: f.dr?.value, st: f.st?.value, en: f.en?.value }; };
+  return { html, wire, read };
+}
+async function editTrip(x, after) {
+  const [tt, people, drs] = await Promise.all([api('/trip-titles'), api('/people'), api('/drivers')]), cur = JSON.parse(x.people || '[]');
+  const hm = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ }), day = new Date(x.starts_at).toLocaleDateString('en-CA', { timeZone: TZ });
+  const pk = tripPicker(tt, people, { titles: x.errand_type.split(' + '), ids: cur.filter(p => p.id).map(p => String(p.id)), extras: cur.filter(p => !p.id).map(p => p.name).join(', '), notes: x.notes, drivers: drs, driver: x.driver_id, st: hm(x.starts_at), en: x.ends_at ? hm(x.ends_at) : '' });
+  const dlg = modal('Edit special trip', pk.html, async f => { const v = pk.read(dlg, f);
+    const r = await api('/errands/' + x.id, { method: 'PATCH', body: { errand_types: v.titles, people: v.ids, extra_people: v.extras, notes: v.notes, driver_id: +v.driver, starts_at: iso8(day, v.st), ends_at: v.en ? iso8(day, v.en) : undefined } });
+    success('Trip updated', [`<b>${esc(r.errand_type)}</b>`, `With: ${esc(crew(r))}`, `Driver: ${esc(r.driver_name)}`, esc(when(r.starts_at) + (r.ends_at ? ' to ' + timeOnly(r.ends_at) : ''))], after); }, 'Save changes');
+  pk.wire(dlg);
+}
+function modal(title, fields, submit, label = 'Confirm', closeLabel = 'Cancel') {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<form class="dlg"><h2>${title}</h2>${fields}<div class="row"><button type="button" class="x">${closeLabel}</button><button class="primary">${label}</button></div></form>`;
+  document.body.append(d); d.showModal(); d.onclose = () => d.remove(); $('.x', d).onclick = () => d.close();
+  $('form', d).onsubmit = async e => { e.preventDefault(); const b = $('.primary', d), t = b.textContent; b.disabled = true; b.textContent = 'Please wait…'; // stops double taps
+    try { const keep = await submit(e.target); if (keep === false) { b.disabled = false; b.textContent = t; return; } d.close(); } catch (err) { b.disabled = false; b.textContent = t; fail(err.message); } };
+  return d;
+}
+const employees = async () => (await api('/admin/users')).filter(u => ['so', 'internal'].includes(u.role));
+const bookFor = (emps, rules) => `<div class="panel"><label>Book for<select id="bf"><option value="">Myself</option>${emps.map(u => `<option value="${u.id}">${esc(u.name)} (${esc(LEVELS[u.role])})</option>`).join('')}</select></label><p class="mute" style="margin:.4rem 0 0">Use this when the system fails on an employee’s own device. It books for the employee you choose, and it ${rules}.</p></div>`;
+const pad2 = n => String(n).padStart(2, '0');
+const slotOpts = (from, to) => { let o = ''; for (let m = from * 60; m <= to * 60; m += 30) { const h = Math.floor(m / 60), mm = m % 60; o += `<option value="${pad2(h)}:${pad2(mm)}">${h % 12 || 12}:${pad2(mm)} ${h < 12 ? 'AM' : 'PM'}</option>`; } return o; }; // 30-minute steps
+const maintHtml = list => list?.length ? `<h2>Van maintenance</h2><div class="panel" style="padding:.3rem 1.2rem">${list.map(m => `<div class="trip2"><div class="bt"><b>${timeOnly(m.starts_at)}</b><span class="mute">to ${timeOnly(m.ends_at)}</span></div>
+  <div class="bm"><b>${esc(m.kind)}${m.van ? ' · ' + esc(m.van.replace('-', ' ')) : ''}</b><div class="mute">Driver: ${esc(m.driver_name)}</div>${m.notes ? `<div class="mute">Notes: ${esc(m.notes)}</div>` : ''}${m.status === 'cancelled' && m.cancel_reason ? `<div class="mute">Cancelled: ${esc(m.cancel_reason)}</div>` : ''}</div>
+  <div class="t2side"><span class="tag ${m.status === 'cancelled' ? 'bad' : 'low'}">${m.status}</span>${m.status === 'confirmed' ? `<div class="uact"><button class="danger" data-am="${m.id}">Cancel</button></div>` : ''}</div></div>`).join('')}</div>` : '';
+const crew = x => { try { return JSON.parse(x.people || '[]').map(p => p.name).join(', '); } catch { return ''; } }; // names of the people on a special trip
+const mrow = (name, value, label, checked) => `<label class="mrow"><input type="checkbox" name="${name}" value="${esc(value)}" ${checked ? 'checked' : ''}> <span>${esc(label)}</span></label>`;
+const chipBox = (name, items, checked = []) => items.map(i => `<label class="chip"><input type="checkbox" name="${name}" value="${esc(i.value)}" ${checked.includes(i.value) ? 'checked' : ''}> ${esc(i.label)}</label>`).join('');
+const ini = u => esc(u.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase());
+
+const views = {
+  auth(mode = 'login') {
+    const board = location.hash.startsWith('#board='), notice = state.notice ? `<div class="panel warn" role="alert">${esc(state.notice)}</div>` : ''; // why you were signed out; stays until the next sign-in
+    const done = r => { setSession(r); toast('Welcome, ' + r.user.name); if (location.hash.startsWith('#board=') && !r.user.must_change) render(); else go(r.user.must_change ? 'settings' : r.user.sections[0]); };
+    if (mode === 'login') {
+      $('#app').innerHTML = `<div class="authwrap"><div class="logo">${LOGO}</div><h1>${board ? 'Sign in to confirm boarding' : 'Office Shuttle'}</h1><p class="mute">${board ? 'Then we’ll mark you as boarded.' : 'Sign in to reserve your seat.'}</p>
+        ${notice}<form class="panel" id="li"><label>Username<input id="e1" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label style="margin-top:.6rem">Password<input id="p1" type="password" required autocomplete="current-password"></label><p><button class="primary">Sign in</button></p></form>
+        <div class="panel" style="text-align:center"><p class="mute">New here? Create an account to start booking.</p><button id="rg">Register Here</button></div></div>`;
+      $('#li').onsubmit = soft(async e => { e.preventDefault(); done(await api('/auth/login', { method: 'POST', body: { username: $('#e1').value, password: $('#p1').value } })); });
+      $('#rg').onclick = () => views.auth('register');
+    } else {
+      $('#app').innerHTML = `<div class="authwrap"><div class="logo">${LOGO}</div><h1>Register</h1>
+        <form class="panel" id="su"><label>Full name<input id="n2" required maxlength="100" autocomplete="name"></label><label style="margin-top:.6rem">Username<input id="e2" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]+" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. firstname.lastname" title="Letters, numbers, dot, dash or underscore"></label>
+        <label style="margin-top:.6rem">Password (8+ characters)<input id="p2" type="password" minlength="8" required autocomplete="new-password"></label><label style="margin-top:.6rem">Confirm password<input id="p3" type="password" minlength="8" required autocomplete="new-password"></label><p><button class="primary">Create account</button></p></form>
+        <div class="panel" style="text-align:center"><p class="mute">Already have an account?</p><button id="bk">Back to sign in</button></div></div>`;
+      $('#su').onsubmit = soft(async e => { e.preventDefault();
+        if ($('#p2').value !== $('#p3').value) throw new Error('The passwords don’t match. Please retype them.');
+        const r = await api('/auth/register', { method: 'POST', body: { name: $('#n2').value, username: $('#e2').value, password: $('#p2').value } });
+        setSession(r); credentials(r.user.username, $('#p2').value, () => go(r.user.sections[0])); });
+      $('#bk').onclick = () => views.auth('login');
+    }
+  },
+  async shuttle() {
+    const wk = isWeekday(phToday()), adm = state.user.role === 'admin', emps = adm ? await employees() : [];
+    const who = () => emps.find(u => String(u.id) === ($('#bf')?.value || ''));
+    $('#app').innerHTML = `<h1>Today’s shuttle</h1><p class="mute" id="clk"></p><p class="mute">From ${esc(state.office)} to Clark Main Gate. Up to 14 per van. The shuttle runs Monday to Friday; booking is for today only and opens at 12:00 PM.</p>${adm ? bookFor(emps, 'ignores the 12:00 PM window and seat limits') : ''}<div id="res">${LOADING}</div>`;
+    const run = loader('#res', async () => {
+      $('#clk').textContent = new Date().toLocaleString('en-PH', { dateStyle: 'full', timeStyle: 'short', timeZone: TZ }) + ' (UTC+08:00)';
+      const trips = await api('/trips'), w = who();
+      $('#res').innerHTML = !wk ? '<div class="panel">The shuttle runs Monday to Friday only. See you on Monday.</div>' :
+        (trips.length && !trips[0].booking_open ? '<div class="panel">Booking opens at 12:00 PM today.</div>' : '') + (trips.length ? trips.map(t => { const pct = Math.round((t.total_seats - t.seats_left) / t.total_seats * 100), c = t.seats_left === 0 ? 'bad' : t.seats_left <= 3 ? 'low' : 'ok';
+        return `<article class="panel trip st-${c}"><div class="time">${timeOnly(t.departs_at)}</div><div class="info"><b>Drop-off: ${esc(t.destination)}</b>
+        <div class="mute">${t.total_seats > 14 ? (t.drivers > 1 ? '2 vans: 2nd van added' : 'PM driver; a 2nd van is added if more than 14 reserve before 2:00 PM') : 'PM driver, 14 seats'}</div><div class="meter ${c}"><i style="width:${pct}%"></i></div></div>
+        <span class="tag ${c}">${t.seats_left === 0 ? 'Full' : t.seats_left + ' of ' + t.total_seats + ' left'}</span>
+        <button class="primary" data-id="${t.id}" data-t="${timeOnly(t.departs_at)}" ${w || (t.bookable && t.seats_left > 0) ? '' : 'disabled'}>${w ? 'Book for ' + esc(w.name) : !t.booking_open ? 'Opens 12:00 PM' : !t.bookable ? 'Departed' : t.seats_left < 1 ? 'Full' : 'Reserve a seat'}</button></article>`; }).join('') : '<div class="empty">No more batches today.</div>');
+    });
+    run(); timer = setInterval(run, 30000);
+    if (adm) $('#bf').onchange = run;
+    $('#res').onclick = e => {
+      const { id, t } = e.target.dataset || {}; if (!id) return;
+      const w = who(), name = w ? esc(w.name) + '’s' : 'your';
+      modal(w ? `Book for ${esc(w.name)}` : 'Reserve a seat', `<p>Reserve ${name} seat on the ${esc(t)} shuttle?</p>`, async () => {
+        const body = { trip_id: +id };
+        const b = w ? await api('/admin/override/shuttle', { method: 'POST', body: { ...body, user_id: w.id } }) : await api('/bookings', { method: 'POST', body });
+        success(w ? 'Booked for ' + w.name : 'Seat reserved', [`<b>${esc(t)}</b> shuttle to ${esc(b.destination)}`, `Reference <b>${esc(b.ref)}</b>`, w ? 'Admin override' : 'When you board, scan the QR in the van.'], () => w ? run() : go('mine'));
+      });
+    };
+  },
+  async special() {
+    const today = phToday(), adm = state.user.role === 'admin', emps = adm ? await employees() : [];
+    const who = () => emps.find(u => String(u.id) === ($('#bf')?.value || ''));
+    let first = today; while (!isWeekday(first)) first = new Date(Date.parse(first + 'T12:00:00+08:00') + 86400e3).toISOString().slice(0, 10); // today, or the next weekday
+    $('#app').innerHTML = `<h1>Special Trips</h1><p class="mute">Book a special trip with one of the assigned drivers (Monday to Friday, any time of day). Choose a driver, a start and an end time; other people can still book that driver outside that window. If you finish early, tap Done in My trips to free the driver.</p>${adm ? bookFor(emps, 'ignores the weekday, shift and busy-driver checks') : ''}
+    <div class="panel" id="spcal"></div><input type="hidden" id="dt" value="${first}"><div id="busy">${LOADING}</div><p><button class="primary" id="nb">Book a special trip</button></p>`;
+    const run = loader('#busy', async () => {
+      const b = await api('/errands/busy?date=' + $('#dt').value);
+      $('#busy').innerHTML = `<h2>Driver busy on ${esc(dayLabel($('#dt').value))}</h2><div class="panel" style="padding:.3rem 1.2rem">` + (b.length ? b.map(x => `<div class="busy2"><div class="bt"><b>${timeOnly(x.starts_at)}</b><span class="mute">${x.ends_at ? 'to ' + timeOnly(x.ends_at) : 'until marked Done'}</span></div>
+        <div class="bm"><b>${esc(x.errand_type)}</b><div class="mute">${x.maintenance ? 'Scheduled by the driver' : 'Booked by ' + esc(x.requester_name)}</div>${crew(x) ? `<div class="mute">With: ${esc(crew(x))}</div>` : ''}</div>${x.driver_name ? `<span class="tag">Driver: ${esc(x.driver_name)}</span>` : ''}</div>`).join('') : '<div class="mute" style="padding:.8rem 0">No driver is booked on this day.</div>') + '</div>';
+    });
+    let month = $('#dt').value.slice(0, 7);
+    const maxMonth = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1 + 12, 1)).toISOString().slice(0, 7); // up to a year ahead
+    const drawPick = () => { // same calendar look as the admin page: weekdays only, today and later
+      const [y, m] = month.split('-').map(Number), off = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), n = new Date(Date.UTC(y, m, 0)).getUTCDate(); let cells = '<span></span>'.repeat(off);
+      for (let d = 1; d <= n; d++) { const ds = `${month}-${String(d).padStart(2, '0')}`;
+        cells += `<button type="button" class="cal ${ds === $('#dt').value ? 'active' : ''} ${ds === today ? 'today' : ''}" data-d="${ds}" ${isWeekday(ds) && ds >= today ? '' : 'disabled'}>${d}</button>`; }
+      $('#spcal').innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;margin:0"><button type="button" data-m="-1" ${month <= today.slice(0, 7) ? 'disabled' : ''}>‹</button><b>${new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-PH', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</b><button type="button" data-m="1" ${month >= maxMonth ? 'disabled' : ''}>›</button></div>
+        <div class="calgrid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(x => `<span class="mute">${x}</span>`).join('')}${cells}</div><p class="mute" style="margin-bottom:0">Special Trips run Monday to Friday. Today and later days only.</p>`;
+    };
+    $('#spcal').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.m) { const [y, m] = month.split('-').map(Number); month = new Date(Date.UTC(y, m - 1 + +b.dataset.m, 1)).toISOString().slice(0, 7); drawPick(); }
+      else if (b.dataset.d) { $('#dt').value = b.dataset.d; drawPick(); run(); } };
+    drawPick(); run();
+    $('#nb').onclick = guard(async () => { const w = who(), [tt, drs, people] = await Promise.all([api('/trip-titles'), api('/drivers'), api('/people')]);
+      if (!drs.length) throw new Error('No driver has been assigned yet. Ask the super admin to assign one.');
+      const me = String(w ? w.id : state.user.id);
+      const dlg = modal(w ? `Book for ${esc(w.name)}` : 'Book a special trip', `<div class="cap">Title (select one or more)</div>
+        <details class="msel" id="tdd"><summary><span class="sel"></span><span class="mute ph">Select titles</span></summary><div class="mpanel"><div class="mlist">${tt.titles.length ? tt.titles.map(t => mrow('ti', t.title, t.title)).join('') : '<span class="mute">No titles yet. Type one below and press Add.</span>'}</div>
+          <div class="addrow"><input id="nt2" maxlength="60" placeholder="Add a new title" autocomplete="off"><button type="button" id="addt">Add</button></div></div></details>
+        <div class="cap">People on the trip (select everyone going)</div>
+        <details class="msel" id="pdd"><summary><span class="sel"></span><span class="mute ph">Select people</span></summary><div class="mpanel"><div class="mlist">${people.map(p => mrow('pp', String(p.id), p.name, String(p.id) === me)).join('')}</div></div></details>
+        <label>Other people on the trip (optional)<input name="ex" maxlength="300" placeholder="Names separated by commas (this trip only, not saved for later)" autocomplete="off"></label>
+        <label>Driver<select name="dr" required>${drs.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></label>
+        <label>Start time<input type="time" name="st" required></label><label>End time<input type="time" name="en" required></label>
+        <label>Notes (optional)<input name="nt" maxlength="300"></label>`, async f => {
+        if ($('#nt2', dlg).value.trim()) addTitle(); // a title typed but not yet added still counts
+        const titles = [...dlg.querySelectorAll('[name=ti]:checked')].map(c => c.value), crewIds = [...dlg.querySelectorAll('[name=pp]:checked')].map(c => +c.value);
+        const extras = f.ex.value.split(',').map(x => x.trim()).filter(Boolean);
+        if (!titles.length) throw new Error('Select at least one title.');
+        if (!crewIds.length && !extras.length) throw new Error('Select at least one person on the trip.');
+        const d = $('#dt').value, body = { driver_id: +f.dr.value, starts_at: iso8(d, f.st.value), ends_at: iso8(d, f.en.value), errand_types: titles, people: crewIds, extra_people: extras, notes: f.nt.value };
+        const r = w ? await api('/admin/override/special', { method: 'POST', body: { ...body, user_id: w.id } }) : await api('/errands', { method: 'POST', body });
+        success(w ? 'Booked for ' + w.name : 'Special trip booked', [`<b>${esc(r.errand_type)}</b>`, `With: ${esc(crew(r))}`, `Driver: ${esc(r.driver_name)}`, esc(when(r.starts_at) + (r.ends_at ? ' to ' + timeOnly(r.ends_at) : '')), `Reference <b>${esc(r.ref)}</b>`, ...(w ? ['Admin override'] : [])], () => w ? run() : go('mine'));
+      });
+      const sync = () => dlg.querySelectorAll('.msel').forEach(m => { const picked = [...m.querySelectorAll('input:checked')].map(c => c.closest('label').textContent.trim());
+        $('.sel', m).innerHTML = picked.map(p => `<span class="pill">${esc(p)}</span>`).join(''); $('.ph', m).hidden = picked.length > 0; });
+      const addTitle = () => { const v = $('#nt2', dlg).value.trim().replace(/\s+/g, ' '); if (!v) return;
+        const list = $('#tdd .mlist', dlg), have = [...dlg.querySelectorAll('[name=ti]')].find(c => c.value.toLowerCase() === v.toLowerCase());
+        list.querySelector('.mute')?.remove();
+        if (have) have.checked = true; else list.insertAdjacentHTML('beforeend', mrow('ti', v, v, true));
+        $('#nt2', dlg).value = ''; sync(); };
+      dlg.addEventListener('change', sync); sync();
+      $('#addt', dlg).onclick = addTitle; $('#nt2', dlg).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addTitle(); } }; });
+  },
+  async users() {
+    let users = await api('/admin/users'), q = '', lv = '', shown = 15; const isSuper = state.user.is_super;
+    $('#app').innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;margin:0 0 .4rem"><h1 style="margin:0">Users</h1><button class="primary" id="addu">+ Add User</button></div>
+      <p class="mute">Admins can add users, change a user’s name, username and access level, disable or delete accounts, and reset passwords. The super admin can’t be edited. Admin can only be given to BMGO-Internal employees, and only the super admin assigns drivers. What each access level can open is set in the Admin tab under Manage Access Level Permissions.</p>
+      <div class="panel toolbar"><input id="uq" type="search" placeholder="Search by name or username" autocomplete="off"><select id="ul"><option value="">All access levels</option>${Object.entries(LEVELS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div><div id="ulist"></div>`;
+    const draw = () => {
+      const list = users.filter(u => (!lv || u.role === lv) && (u.name + ' ' + u.username).toLowerCase().includes(q.trim().toLowerCase()));
+      $('#ulist').innerHTML = `<p class="mute">${list.length} of ${users.length} users</p><div class="panel utable"><div class="uhead3"><span></span><span>User</span><span>Access Level</span><span>Status</span><span></span></div>
+        ${list.slice(0, shown).map(u => `<div class="urow3"><span class="av">${ini(u)}</span><div class="uname"><b>${esc(u.name)}</b>${u.is_super ? ' <span class="tag ok">super admin</span>' : ''}<div class="mute">${esc(u.username)}</div></div>
+        <div class="ulvl"><span class="tag ${u.role === 'admin' ? 'ok' : ''}">${esc(LEVELS[u.role])}</span></div><div class="uperm"><span class="tag ${u.disabled ? 'bad' : 'ok'}">${u.disabled ? 'Disabled' : 'Active'}</span></div>
+        <div class="uact2">${u.is_super ? '' : u.id === state.user.id ? '<span class="mute">You</span>' : `<button data-m="${u.id}">Manage</button>`}</div></div>`).join('') || '<div class="empty" style="margin:1rem 0">No users match.</div>'}</div>
+        ${list.length > shown ? `<p style="text-align:center"><button id="more">Show more (${list.length - shown} left)</button></p>` : ''}`;
+    };
+    $('#uq').oninput = e => { q = e.target.value; shown = 15; draw(); };
+    $('#ul').onchange = e => { lv = e.target.value; shown = 15; draw(); };
+    $('#addu').onclick = () => modal('Add User', `<label>Full name<input name="nm" required maxlength="100" autocomplete="off"></label><label>Username<input name="un" required maxlength="30" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="e.g. firstname.lastname"></label>
+      <label>Access Level<select name="lv"><option value="so">SO</option><option value="internal">BMGO-Internal</option>${isSuper ? '<option value="driver">Driver</option>' : ''}</select></label>
+      <label>Temporary password (optional)<input name="pw" maxlength="100" autocomplete="off" placeholder="Leave blank to generate one"></label>
+      <p class="mute" style="margin:.4rem 0 0">The user must set their own password when they first sign in. Admin is given later, to a BMGO-Internal employee.</p>`, async f => {
+      const nm = f.nm.value.trim(), un = f.un.value.trim().toLowerCase();
+      if (!(await askConfirm('Add this user?', `<p><b>${esc(nm)}</b> (${esc(un)})<br>Access Level: <b>${esc(LEVELS[f.lv.value])}</b></p>`, 'Yes, add user'))) return false;
+      const r = await api('/admin/users', { method: 'POST', body: { name: nm, username: un, role: f.lv.value, password: f.pw.value } });
+      users = [...users, r.user]; draw(); tempPassword(r.user.name, r.user.username, r.temp, 'User added');
+    }, 'Add user');
+    $('#ulist').onclick = guard(async e => {
+      if (e.target.id === 'more') { shown += 15; return draw(); }
+      const id = e.target.dataset?.m; if (!id) return; const u = users.find(x => x.id === +id), canLevel = isSuper || u.role !== 'driver';
+      const opts = ['so', 'internal', 'driver', 'admin'].filter(k => k !== 'driver' || isSuper || u.role === 'driver').map(k => `<option value="${k}" ${k === u.role ? 'selected' : ''} ${k === 'admin' && !['internal', 'admin'].includes(u.role) ? 'disabled' : ''}>${LEVELS[k]}</option>`).join('');
+      const dlg = modal(`Manage ${esc(u.name)}`, `<label>Full name<input name="nm" required maxlength="100" value="${esc(u.name)}" autocomplete="off"></label><label>Username<input name="un" required maxlength="30" value="${esc(u.username)}" autocapitalize="none" spellcheck="false" autocomplete="off"></label>
+        <p class="mute" style="margin:.3rem 0 0">Username: letters, numbers, dot, dash or underscore. Past bookings keep the name they were made under.</p><label>Access Level<select name="lv" ${canLevel ? '' : 'disabled'}>${opts}</select></label>
+        <label class="chip" style="margin-top:.9rem"><input type="checkbox" name="dis" ${u.disabled ? 'checked' : ''}> Disable this account (blocks sign-in and signs them out now)</label>
+        <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" id="rpw">Reset password</button><button type="button" class="danger" id="del">Delete User</button></div>`, async f => {
+        const nm = f.nm.value.trim(), un = f.un.value.trim().toLowerCase(), role = f.lv.value, dis = f.dis.checked, ch = [];
+        if (nm !== u.name) ch.push(`Name: ${esc(u.name)} → <b>${esc(nm)}</b>`);
+        if (un !== u.username.toLowerCase()) ch.push(`Username: ${esc(u.username)} → <b>${esc(un)}</b>`);
+        if (role !== u.role) ch.push(`Access Level: ${esc(LEVELS[u.role])} → <b>${esc(LEVELS[role])}</b>`);
+        if (dis !== u.disabled) ch.push(dis ? '<b>Disable the account</b> (signs them out now)' : '<b>Re-enable the account</b>');
+        if (!ch.length) { toast('Nothing was changed.'); return false; }
+        if (!(await askConfirm('Save these changes?', `<p><b>${esc(u.name)}</b></p><ul class="chg">${ch.map(c => `<li>${c}</li>`).join('')}</ul>`, 'Yes, save changes'))) return false;
+        const r = await api('/admin/users/' + u.id, { method: 'PATCH', body: { name: nm, username: un, role, disabled: dis } });
+        users = users.map(x => x.id === r.id ? r : x); draw(); success('User updated', [`${esc(r.name)} (${esc(r.username)}): ${esc(LEVELS[r.role])}`, r.disabled ? 'Account disabled' : 'Account active']); }, 'Save');
+      $('#rpw', dlg).onclick = guard(async () => {
+        if (!(await askConfirm(`Reset the password for ${u.name}?`, '<p>A new temporary password is created and they are signed out everywhere.</p>', 'Yes, reset password'))) return;
+        const r = await api(`/admin/users/${u.id}/reset-password`, { method: 'POST' }); tempPassword(u.name, u.username, r.temp); });
+      $('#del', dlg).onclick = guard(async () => {
+        if (!(await askConfirm(`Delete ${u.name}?`, '<p>This removes the account and signs them out. Their past bookings stay in the records under their name. This can’t be undone.</p>', 'Yes, delete user'))) return;
+        await api('/admin/users/' + u.id, { method: 'DELETE' }); users = users.filter(x => x.id !== u.id); dlg.close(); draw(); success('User deleted', [`${esc(u.name)} was removed and signed out.`]); });
+    });
+    draw();
+  },
+  async maintenance() {
+    const isDriver = state.user.role === 'driver', list = await api('/maintenance');
+    $('#app').innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;margin:0 0 .4rem"><h1 style="margin:0">Van maintenance</h1>${isDriver ? '<button class="primary" id="mb">+ Book maintenance</button>' : ''}</div>
+      <p class="mute">Block the time for oil changes, car wash, refuelling and other van upkeep. While it is booked, ${isDriver ? 'you' : 'the driver'} can’t be booked for special trips.</p>
+      ${list.map(m => `<article class="panel trip st-low"><div class="info"><b>${esc(m.kind)}</b>${m.van ? ` <span class="tag">${esc(m.van.replace('-', ' '))}</span>` : ''}<div class="mute">${esc(when(m.starts_at))} to ${timeOnly(m.ends_at)}${isDriver ? '' : ' · Driver: ' + esc(m.driver_name)}</div>${m.notes ? `<div class="mute">${esc(m.notes)}</div>` : ''}<div class="mute">${esc(m.ref)}</div></div>
+        ${isDriver ? `<button class="danger" data-c="${m.id}">Cancel</button>` : ''}</article>`).join('') || '<div class="empty">No maintenance booked.</div>'}`;
+    $('#app').onclick = guard(async e => { const c = e.target.dataset?.c; if (c) askCancel('/maintenance/' + c, () => go('maintenance'), 'maintenance booking'); });
+    if (isDriver) $('#mb').onclick = () => { const today = phToday();
+      modal('Book van maintenance', `<label>What needs doing<input name="kd" required maxlength="60" list="mk" placeholder="e.g. Change oil" autocomplete="off"></label><datalist id="mk"><option>Change oil</option><option>Car wash</option><option>Refuel</option><option>Tire check</option><option>Brake check</option><option>Inspection</option><option>Repair</option></datalist>
+        <label>Van<select name="vn"><option value="VAN-1">Van 1</option><option value="VAN-2">Van 2</option></select></label><label>Date<input type="date" name="dt" required min="${today}" value="${today}"></label>
+        <label>Start time<input type="time" name="st" required></label><label>End time<input type="time" name="en" required></label><label>Notes (optional)<input name="nt" maxlength="300"></label>`, async f => {
+        const r = await api('/maintenance', { method: 'POST', body: { kind: f.kd.value, van: f.vn.value, starts_at: iso8(f.dt.value, f.st.value), ends_at: iso8(f.dt.value, f.en.value), notes: f.nt.value } });
+        success('Maintenance booked', [`<b>${esc(r.kind)}</b>`, esc(when(r.starts_at) + ' to ' + timeOnly(r.ends_at)), `Reference <b>${esc(r.ref)}</b>`], () => go('maintenance')); }); };
+  },
+  async vanqr() {
+    const qr = await api('/admin/van-qr');
+    $('#app').innerHTML = `<div class="noprint"><h1>Van QR codes</h1><p class="mute">Print one per van and stick it inside. Passengers scan it with their phone when they board. Each code prints on its own page.</p>
+      <div class="panel"><p class="mute" style="margin-top:0">The QR links to <b>${esc(qr.base)}</b>. If that isn’t the address employees use (for example it says localhost), set PUBLIC_URL before printing.</p><button class="primary" id="pr">Print QR codes</button></div></div>
+      <div class="qrgrid">${qr.vans.map(v => `<section class="panel qrpage"><div class="qrbox">${v.svg}</div><h2>${esc(v.van.replace('-', ' '))}</h2><p>Scan to confirm you’re on board</p></section>`).join('')}</div>`;
+    $('#pr').onclick = () => print();
+  },
+  settings() {
+    const u = state.user;
+    $('#app').innerHTML = `<h1>Settings</h1>${u.must_change ? '<div class="panel"><b>An admin reset your password. Set a new password to continue.</b></div>' : ''}
+      <div class="panel"><b>${esc(u.name)}</b><br><span class="mute">${esc(u.username)}, ${esc(LEVELS[u.role])}</span></div>
+      ${u.must_change ? '' : `<h2>Change my username</h2><form class="panel" id="un" style="max-width:420px"><label>New username<input name="u" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._\\-]+" value="${esc(u.username)}" autocapitalize="none" spellcheck="false" autocomplete="username" title="Letters, numbers, dot, dash or underscore"></label>
+      <label style="margin-top:.6rem">Your password (to confirm)<input name="p" type="password" required autocomplete="current-password"></label><p><button class="primary">Change username</button></p></form>`}
+      <h2>Change my password</h2><form class="panel" id="pw" style="max-width:420px"><label>Current password${u.must_change ? ' (the temporary one)' : ''}<input name="c" type="password" required autocomplete="current-password"></label>
+      <label style="margin-top:.6rem">New password (8+ characters)<input name="n" type="password" minlength="8" required autocomplete="new-password"></label>
+      <label style="margin-top:.6rem">Confirm new password<input name="n2" type="password" minlength="8" required autocomplete="new-password"></label><p><button class="primary">Change password</button></p></form>`;
+    const un = $('#un'); if (un) un.onsubmit = guard(async e => { e.preventDefault(); const f = e.target;
+      state.user = await api('/me/username', { method: 'POST', body: { username: f.u.value, password: f.p.value } });
+      success('Username changed', [`Your new username is <b>${esc(state.user.username)}</b>.`, 'Use it the next time you sign in.'], () => go('settings')); });
+    $('#pw').onsubmit = guard(async e => { e.preventDefault(); const f = e.target;
+      if (f.n.value !== f.n2.value) throw new Error('The new passwords don’t match');
+      await api('/me/password', { method: 'POST', body: { current: f.c.value, next: f.n.value } });
+      state.user.must_change = false; f.reset(); success('Password changed', ['Use your new password the next time you sign in.'], () => go(state.user.sections[0])); });
+  },
+  async mine() {
+    const sp = state.user.sections.includes('special');
+    const [bk, er] = await Promise.all([api('/bookings'), sp ? api('/errands') : []]);
+    const row = (k, x, title) => { const at = x.departs_at || x.starts_at, live = x.status === 'confirmed', started = new Date(at) <= new Date(), btn = (a, c, l) => `<button class="${c}" data-a="${a}" data-k="${k}" data-id="${x.id}">${l}</button>`;
+      return `<article class="panel trip st-${x.status === 'cancelled' ? 'bad' : noShow(x) ? 'low' : 'ok'}"><div class="info"><b>${esc(x.ref)}</b> ${noShow(x) ? '<span class="tag bad">missed boarding</span>' : `<span class="tag ${x.status === 'cancelled' ? 'bad' : 'ok'}">${x.boarded_at ? 'boarded' : x.status}</span>`}${x.overridden ? ' <span class="tag">booked by admin</span>' : ''}
+      <div>${title}</div><div class="mute">${when(at)}${x.ends_at ? ' to ' + timeOnly(x.ends_at) : ''}${x.requester_name && x.requester_name !== state.user.name ? '<br>Booked for ' + esc(x.requester_name) : ''}${x.driver_name ? '<br>Driver: ' + esc(x.driver_name) : ''}${crew(x) ? '<br>With: ' + esc(crew(x)) : ''}${x.notes ? '<br>' + esc(x.notes) : ''}${x.status === 'cancelled' && x.cancel_reason ? '<br>Reason: ' + esc(x.cancel_reason) : ''}</div></div>
+      <div>${live && k === 'e' && x.can_manage ? btn('edit', '', 'Edit') : ''}${live && k === 'e' && started && x.can_manage ? btn('done', 'primary', 'Done') : ''}${live && !started && !x.boarded_at && (k === 'b' || x.can_manage) ? btn('cancel', 'danger', 'Cancel') : ''}</div></article>`; };
+    const none = '<div class="empty">Nothing yet.</div>';
+    $('#app').innerHTML = `<h1>My trips</h1><p class="mute">Signed in as ${esc(state.user.name)}. Only you can see and cancel your own reservations.</p><h2>Shuttle to Clark Main Gate</h2>${bk.map(b => row('b', b, 'Shuttle: ' + esc(b.destination))).join('') || none}
+      ${sp ? `<h2>Special Trips</h2>${er.map(x => row('e', x, esc(x.errand_type))).join('') || none}` : ''}`;
+    $('#app').onclick = guard(async e => {
+      const { a, k, id } = e.target.dataset || {}; if (!a) return;
+      const base = `/${k === 'b' ? 'bookings' : 'errands'}/${id}`;
+      if (a === 'done') { await api(base + '/done', { method: 'POST' }); return success('Marked as done', ['Thanks. The driver is free for the next errand.'], () => go('mine')); }
+      if (a === 'edit') return editTrip(er.find(t => String(t.id) === id), () => go('mine'));
+      if (a === 'cancel') askCancel(base, () => go('mine'), k === 'b' ? 'reservation' : 'special trip');
+    });
+  },
+  async driver() {
+    $('#app').innerHTML = `<h1>My special trips</h1><div id="sp">${LOADING}</div><h1 style="margin-top:2rem">Boarding</h1><div id="board">${LOADING}</div>`;
+    const drawSp = loader('#sp', async () => {
+      const list = await api('/driver/special'), today = phToday(), ph = x => new Date(x.starts_at).toLocaleDateString('en-CA', { timeZone: TZ }); // YYYY-MM-DD in UTC+08:00
+      const row = x => { const [c, label] = x.status === 'done' ? ['ok', 'done'] : new Date(x.starts_at) <= new Date() ? ['low', 'in progress'] : ['', 'scheduled'];
+        return `<article class="panel trip st-${c || 'ok'}"><div class="time" style="font-size:1.15rem;min-width:9.5rem">${timeOnly(x.starts_at)}${x.ends_at ? '<br><span class="mute">to ' + timeOnly(x.ends_at) + '</span>' : ''}</div>
+        <div class="info"><b>${esc(x.errand_type)}</b><div class="mute">Booked by ${esc(x.requester_name)}${x.overridden ? ' (by an admin)' : ''}${crew(x) ? '<br>With: ' + esc(crew(x)) : ''}${x.notes ? '<br>' + esc(x.notes) : ''}</div></div><span class="tag ${c}">${label}</span></article>`; };
+      const todays = list.filter(x => ph(x) === today), later = list.filter(x => ph(x) !== today);
+      $('#sp').innerHTML = `<h2>Today</h2>${todays.map(row).join('') || '<div class="empty">No special trips assigned to you today.</div>'}` +
+        (later.length ? `<h2>Upcoming</h2>${later.map(x => `<div class="mute" style="margin:.5rem 0 -.3rem">${esc(dayLabel(ph(x)))}</div>${row(x)}`).join('')}` : '');
+    });
+    drawSp();
+    const trips = await api('/driver/trips');
+    if (!trips.length) { $('#board').innerHTML = '<div class="empty">No batches today.</div>'; return; }
+    let cur = (trips.find(t => new Date(t.departs_at) > Date.now() - 30 * 60e3) || trips[trips.length - 1]).id;
+    $('#board').innerHTML = `<div class="panel"><label>Batch<select id="tb">${trips.map(t => `<option value="${t.id}" ${t.id === cur ? 'selected' : ''}>${timeOnly(t.departs_at)}</option>`).join('')}</select></label></div>
+      <p class="mute">Passengers board themselves by scanning the QR in the van. This list updates automatically.</p><div id="man">${LOADING}</div>`;
+    const manifest = loader('#man', async () => {
+      const m = await api('/driver/manifest/' + cur);
+      $('#man').innerHTML = `<h2>${m.filter(x => x.boarded_at).length} of ${m.length} boarded${m.filter(noShow).length ? `, ${m.filter(noShow).length} no-show` : ''}</h2>` + (m.map(x => `<article class="panel trip"><div><b>${esc(x.passenger_name)}</b><div class="mute">${esc(x.employee_type)}</div></div>
+        ${x.boarded_at ? `<span class="tag ok">Boarded ${timeOnly(x.boarded_at)}${x.boarded_van ? ', ' + esc(x.boarded_van.replace('-', ' ')) : ''}</span>` : `${noShow(x) ? '<span class="tag bad">No-show</span> ' : ''}<button data-id="${x.id}">Board manually</button>`}</article>`).join('') || '<div class="empty">No reservations on this batch.</div>');
+    });
+    $('#tb').onchange = e => { cur = +e.target.value; manifest(); };
+    $('#man').onclick = guard(async e => { const id = e.target.dataset?.id; if (!id) return; const nm = e.target.closest('article')?.querySelector('b')?.textContent || 'Passenger';
+      await api('/driver/board', { method: 'POST', body: { trip_id: cur, booking_id: +id } }); success('Boarded', [`<b>${esc(nm)}</b> is marked as boarded.`]); manifest(); });
+    manifest(); timer = setInterval(() => { manifest(); drawSp(); }, 10000);
+  },
+  async board() {
+    const code = decodeURIComponent(location.hash.slice(7)), show = (ok, h, msg) => fullscreen(ok, h, [esc(msg)], () => go('mine'));
+    $('#app').innerHTML = `<h1>Boarding</h1>${LOADING}`;
+    try { const r = await api('/board', { method: 'POST', body: { code } }); show(true, 'You’re boarded', `${r.passenger}, you’re on the ${timeOnly(r.departs_at)} shuttle (${r.van.replace('-', ' ')}). Have a safe trip!`); }
+    catch (e) { show(false, 'Couldn’t board', e.message); }
+  },
+  async admin() {
+    const [s] = await Promise.all([api('/admin/stats')]);
+    let month = phToday().slice(0, 7), sel = isWeekday(phToday()) ? phToday() : null, day = null;
+    $('#app').innerHTML = `<h1>Operations</h1><div class="panel stats"><div><b>${s.bookings}</b>Shuttle reservations</div><div><b>${s.errands}</b>Special trips</div><div><b>${s.upcoming_trips}</b>Upcoming batches</div><div><b>${s.employees}</b>Employees</div></div>
+      <h2>Calendar</h2><div class="panel" id="cal">${LOADING}</div><div id="day">${LOADING}</div><div id="lv"></div><div id="tt"></div>`;
+
+    const drawCal = loader('#cal', async () => {
+      const counts = Object.fromEntries((await api('/admin/month?month=' + month)).map(r => [r.date, r]));
+      const [y, m] = month.split('-').map(Number), off = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      let cells = '<span></span>'.repeat(off);
+      for (let d = 1; d <= n; d++) { const ds = `${month}-${String(d).padStart(2, '0')}`, c = counts[ds];
+        cells += `<button class="cal ${ds === sel ? 'active' : ''} ${ds === phToday() ? 'today' : ''}" data-d="${ds}" ${isWeekday(ds) ? '' : 'disabled'}>${d}${c ? `<small>${c.bookings + c.errands}</small>` : ''}</button>`; }
+      $('#cal').innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><button data-m="-1">‹</button><b>${new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-PH', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</b><button data-m="1">›</button></div>
+        <div class="calgrid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(x => `<span class="mute">${x}</span>`).join('')}${cells}</div><p class="mute">The shuttle runs Monday to Friday. Numbers show reservations that day.</p>`;
+    });
+    const tbl = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    const drawDay = loader('#day', async () => {
+      if (!sel) { $('#day').innerHTML = '<div class="empty">Pick a weekday on the calendar.</div>'; return; }
+      day = await api('/admin/day?date=' + sel);
+      $('#day').innerHTML = `<h2>${esc(dayLabel(sel))}</h2>` + (day.trips.map(t => { const ps = day.bookings.filter(b => b.trip_id === t.id && b.status !== 'cancelled'), ns = ps.filter(noShow).length, cx = day.bookings.filter(b => b.trip_id === t.id && b.status === 'cancelled');
+        return `<details class="panel"><summary><b>${timeOnly(t.departs_at)}</b>: ${t.total_seats - t.seats_left} of ${t.total_seats} reserved, ${ps.filter(b => b.boarded_at).length} boarded${ns ? `, ${ns} no-show` : ''}, ${t.drivers} van${t.drivers > 1 ? 's' : ''}</summary>
+        ${ps.length ? tbl(['Employee', 'Type', 'Ref', 'Status', 'Boarded', ''], ps.map(b => `<tr><td>${esc(b.passenger)}<br><span class="mute">${esc(b.username)}</span></td><td>${esc(b.employee_type)}</td><td>${esc(b.ref)}${b.overridden ? ' (admin)' : ''}</td><td>${noShow(b) ? '<span class="tag bad">No-show</span>' : b.status}</td>
+          <td>${b.boarded_at ? timeOnly(b.boarded_at) + (b.boarded_van ? ', ' + esc(b.boarded_van.replace('-', ' ')) : '') : '-'}</td><td>${b.status === 'confirmed' ? `<button class="danger" data-ab="${b.id}">Cancel</button>` : ''}</td></tr>`)) : '<p class="mute">No reservations.</p>'}${cx.length ? `<p class="mute">Cancelled: ${cx.map(b => esc(b.passenger) + (b.cancel_reason ? ' (' + esc(b.cancel_reason) + ')' : '')).join('; ')}</p>` : ''}</details>`; }).join('') || '<div class="empty">No batches on this day.</div>')
+        + `<h2>Special Trips</h2>` + (day.errands.length ? `<div class="panel" style="padding:.3rem 1.2rem">${day.errands.map(x => `<div class="trip2"><div class="bt"><b>${timeOnly(x.starts_at)}</b><span class="mute">${x.ends_at ? 'to ' + timeOnly(x.ends_at) : ''}</span></div>
+          <div class="bm"><b>${esc(x.errand_type)}</b><div class="mute">Booked by ${esc(x.requester_name)}${x.driver_name ? ' · Driver: ' + esc(x.driver_name) : ''}</div>${crew(x) ? `<div class="mute">With: ${esc(crew(x))}</div>` : ''}${x.notes ? `<div class="mute">Notes: ${esc(x.notes)}</div>` : ''}${x.status === 'cancelled' && x.cancel_reason ? `<div class="mute">Cancelled: ${esc(x.cancel_reason)}</div>` : ''}<div class="mute">${esc(x.ref)}${x.overridden ? ' · booked by admin' : ''}</div></div>
+          <div class="t2side"><span class="tag ${x.status === 'cancelled' ? 'bad' : x.status === 'done' ? 'ok' : 'low'}">${x.status}</span>${x.status === 'confirmed' ? `<div class="uact">${new Date(x.starts_at) <= new Date() ? `<button class="primary" data-ad="${x.id}">Done</button>` : ''}<button class="danger" data-ae="${x.id}">Cancel</button></div>` : ''}</div></div>`).join('')}</div>` : '<div class="empty">None.</div>') + maintHtml(day.maintenance);
+    });
+
+    $('#cal').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.m) { const [y, m] = month.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + +b.dataset.m, 1)); month = d.toISOString().slice(0, 7); drawCal(); }
+      else if (b.dataset.d) { sel = b.dataset.d; drawCal(); drawDay(); } };
+    $('#day').onclick = guard(async e => { const ad = e.target.dataset?.ad;
+      if (ad) { await api(`/admin/errands/${ad}/done`, { method: 'POST' }); success('Marked as done', ['The special trip is finished and the driver is free.']); drawDay(); return; }
+      const ab = e.target.dataset?.ab, ae = e.target.dataset?.ae; const am = e.target.dataset?.am; if (am) return askCancel(`/admin/maintenance/${am}`, () => drawDay(), 'maintenance booking');
+      if (!(ab || ae)) return;
+      askCancel(`/admin/${ab ? 'bookings' : 'errands'}/${ab || ae}`, () => { drawDay(); drawCal(); }, 'reservation'); });
+    const drawLevels = loader('#lv', async () => {
+      const levels = await api('/admin/levels');
+      $('#lv').innerHTML = `<h2>Manage Access Level Permissions</h2><p class="mute">Choose which navigation sections each access level can open. Changes apply right away to everyone at that level. The Admin level always keeps Admin and Users, and only the super admin can change it.</p>
+        <div class="panel" style="padding:.3rem 1.2rem">${levels.map(l => `<div class="lvrow" data-role="${l.role}"><div class="lvname"><b>${esc(LEVELS[l.role])}</b></div><div class="chips">${l.assignable.map(s => `<label class="chip"><input type="checkbox" class="ls" value="${s}" ${l.sections.includes(s) ? 'checked' : ''} ${l.locked.includes(s) ? 'disabled' : ''}> ${NAMES[s]}</label>`).join('')}</div>
+          <button class="sv primary" ${l.role === 'admin' && !state.user.is_super ? 'disabled title="Only the super admin can change this"' : ''}>Save</button></div>`).join('')}</div>`;
+    });
+    $('#lv').onclick = guard(async e => { if (!e.target.classList.contains('sv')) return; const row = e.target.closest('.lvrow'), role = row.dataset.role, picked = [...row.querySelectorAll('.ls:checked')].map(c => c.value);
+      if (!picked.length) throw new Error('Select at least one section.');
+      if (!(await askConfirm(`Save permissions for ${LEVELS[role]}?`, `<p>${esc(LEVELS[role])} will be able to open: <b>${esc(picked.map(x => NAMES[x]).join(', '))}</b>.</p>`, 'Yes, save'))) return;
+      await api('/admin/levels/' + role, { method: 'PATCH', body: { sections: picked } }); success('Permissions saved', [esc(LEVELS[role]) + ': ' + esc(picked.map(x => NAMES[x]).join(', '))]); drawLevels(); });
+    let titles = [];
+    const drawTitles = loader('#tt', async () => {
+      titles = (await api('/trip-titles')).titles;
+      $('#tt').innerHTML = `<h2>Special Trip titles</h2><p class="mute">The titles everyone with Special Trips access can choose from. New titles users add appear here too. Editing a title changes the option for future bookings only; trips already booked keep their title.</p>
+        <div class="panel">${titles.map(t => `<div class="trow"><span>${esc(t.title)}</span><span class="uact"><button data-te="${t.id}">Edit</button><button class="danger" data-td="${t.id}">Delete</button></span></div>`).join('') || '<div class="mute">No titles yet. Add the titles your team uses below.</div>'}
+        <form id="tf2" class="trow" style="margin-top:.4rem"><input name="t" maxlength="60" placeholder="Add a title" required><button class="primary">Add</button></form></div>`;
+    });
+    $('#tt').onclick = guard(async e => { const te = e.target.dataset?.te, td = e.target.dataset?.td;
+      if (te) { const cur = titles.find(t => String(t.id) === te);
+        modal('Edit title', `<label>Title<input name="t" maxlength="60" required value="${esc(cur.title)}"></label>`, async f => {
+          await api('/admin/trip-titles/' + te, { method: 'PATCH', body: { title: f.t.value } }); success('Title updated', [`<b>${esc(f.t.value.trim())}</b>`]); drawTitles(); }); }
+      if (td && confirm('Delete this title? Trips already booked keep it.')) { await api('/admin/trip-titles/' + td, { method: 'DELETE' }); success('Title deleted', ['It no longer appears in the list.']); drawTitles(); } });
+    $('#tt').onsubmit = guard(async e => { e.preventDefault(); await api('/admin/trip-titles', { method: 'POST', body: { title: e.target.t.value } }); success('Title added', [`<b>${esc(e.target.t.value.trim())}</b>`]); drawTitles(); });
+    drawCal(); drawDay(); drawLevels(); drawTitles();
+  }
+};
+
+function nav() {
+  const cur = location.hash.slice(1) || state.user?.sections[0], b = (k, label, cls = '') => `<button class="${cls} ${cur === k ? 'active' : ''}" data-v="${k}" title="${label}">${ICONS[k]}<span>${label}</span></button>`;
+  $('#nav').innerHTML = state.user ? state.user.sections.map(k => b(k, NAMES[k])).join('') + b('settings', 'Settings') + b('out', 'Sign out', 'out') : '';
+}
+// the icon and label sit inside the button, so look up the button itself
+$('#nav').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v === 'out') signOut(); else if (v) go(v); };
+function go(v) { if (location.hash.slice(1) === v) return render(); location.hash = v; }
+const render = loader('#app', async () => {
+  clearInterval(timer); cleanup?.(); cleanup = null; nav(); $('#app').onclick = null; $('#app').onsubmit = null;
+  if (!state.user) return views.auth();
+  const v = location.hash.slice(1);
+  if (v.startsWith('board=')) return views.board();
+  if (state.user.must_change && v !== 'settings') return go('settings');
+  if (v !== 'settings' && !state.user.sections.includes(v)) return go(state.user.sections[0]);
+  $('#app').innerHTML = LOADING;
+  await views[v]();
+});
+addEventListener('hashchange', render);
+(async () => {
+  try { state.office = (await api('/config')).office; } catch {}
+  if (state.token) try { state.user = await api('/me'); setExpiry(state.user.session); } catch {} // a 401 already signed the user out with a message
+  render();
+})();
+</script>
+</body>
+</html>
