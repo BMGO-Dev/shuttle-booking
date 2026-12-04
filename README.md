@@ -1,9 +1,4 @@
 # Office shuttle reservations
-
-Free, mobile-first reservation system for the company shuttle. Run: `npm install && npm start`, open http://localhost:3000. Delete `shuttle.db` after upgrading.
-Dev login: admin / admin1234 (the super admin). There is no default driver account. Employees register themselves.
-Production env: `NODE_ENV=production`, `JWT_SECRET`, `ADMIN_PASSWORD` (first start), `PUBLIC_URL` (address employees use, encoded in the van QR), `FORCE_HTTPS=1` (only once served over HTTPS), optional `OFFICE_NAME`, `ADMIN_USERNAME`, `DB_PATH`, `PORT`.
-
 ## Scope
 - **Landing page is the login.** Employees register with their name, username and password (typed twice). No email address and no client name is collected (they start as SO) and sign in. After registering, a pop-up shows the username and password with a Copy to clipboard button and a reminder to save them somewhere safe. Everything is tied to the account; each user sees and can cancel only their own reservations. There is no reservation lookup.
 - **Operating days:** Monday to Friday only (batches are created for weekdays; calendar weekends are disabled; Special Trips also reject weekends). Times use UTC+08:00 (Philippines, Singapore, Kuala Lumpur), on the server clock.
